@@ -1,5 +1,7 @@
 # my_first-bot
 Telegram bot for portfolio. Python + pytelegrambotapi. Safe token handling via .env.
+
+
 🤖 DE Helper Bot
 Telegram‑бот для автоматизации рутинных задач Data Engineer.
 
