@@ -1,3 +1,4 @@
+import sqlparse
 import os
 import re
 from dotenv import load_dotenv
@@ -88,6 +89,27 @@ else:
     @bot.message_handler(func=lambda message: True)
     def echo_all(message):
         bot.reply_to(message, "Я понимаю только команды. Попробуй /status или /help_tech kafka.")
+
+
+    @bot.message_handler(commands=['format_sql'])
+    def format_sql_start(message):
+        bot.reply_to(message,
+                     "Отправь мне SQL‑запрос (одной строкой или многострочный), я его красиво отформатирую для dbt/Airflow.")
+        bot.register_next_step_handler(message, process_sql_format)
+
+
+    def process_sql_format(message):
+        raw_sql = message.text
+        try:
+            formatted = sqlparse.format(raw_sql, reindent=True, keyword_case='upper')
+            # Ограничим вывод, если запрос огромный
+            if len(formatted) > 4091:
+                bot.reply_to(message, "Запрос слишком большой для одного сообщения. Вот начало:\n\n" + formatted[:4000])
+            else:
+                bot.reply_to(message, f"🗄 Отформатированный SQL:\n\n<code>{formatted}</code>", parse_mode="HTML")
+        except Exception as e:
+            bot.reply_to(message, f"Не удалось распарсить SQL: {e}")
+
 
     bot.polling(none_stop=True)
 
